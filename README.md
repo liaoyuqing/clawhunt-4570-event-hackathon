@@ -8,6 +8,7 @@
 backend/            FastAPI 应用、模型、服务、路由、Alembic 迁移、pytest、演示数据脚本
 frontend/           React + TypeScript + Vite 单页应用（7 个页面）
 docs/screenshots/   375x812 视口实测截图
+docs/videos/        7 页串联约 40 秒的录屏 demo.webm（同一 Playwright 脚本录制）
 evidence/           测试与构建的原始输出日志
 ```
 
