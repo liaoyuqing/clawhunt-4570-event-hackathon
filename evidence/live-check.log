@@ -1,0 +1,15 @@
+CHECK dimensions_10000 PASS PUT /rounds/{id}/dimensions weight_bp=10000 -> 200
+CHECK demo_gate PASS status=409 code=demo_not_verified project_stage=demo_pending verified=False
+CHECK fail_note_required PASS status=422 code=note_required_for_fail
+CHECK resubmit_chain PASS fail_stage=demo_returned pass_stage=demo_verified resubmit_of_id_matches=True due_at=2026-12-16T03:14:02.739908+00:00
+CHECK weight_sum_guard PASS status=422 code=weight_sum_invalid weight_sum=11000 message=评分维度权重合计必须为 100%，当前为 110.00%
+CHECK assignment_required PASS status=403 code=not_assigned
+CHECK assign_two_judges PASS status=200 body={"round_id":"2fc7ba58-c7bd-48c2-91d3-a243394443f3","assignment_count":2}
+CHECK scores_accepted PASS first=201 second=201 second_body={"id":"3733495a-b163-41cd-a9a9-f3926e5fea2b","version_no":2,"raw_total":88.0,"valid":true,"supersedes_id":"ffba7a12-0c61-4000-9b59-64e2368b32f6","state":{"state":"incomplete","raw_score":null,"judge_c
+CHECK one_valid_score PASS requests=2 rows=2 valid=1 v1=1 v2=2 old_superseded=True
+CHECK market_rank PASS vote_status=201 top=自检项目二 rank=1 votes=1 bonus=5.0 bonus_enabled=True
+BOARD 自检项目:total=89.0 raw=86.0 bonus=3.0 market_rank=2 | 自检项目二:total=None raw=None bonus=0.0 market_rank=1
+BOARD tie_pending=False adjudications=0
+CHECK seal_behaviour PASS before_seal=403/scores_hidden_before_seal seal=200 after_seal=200 write_after_seal=409/round_sealed
+RESULT OK
+EXIT=0
