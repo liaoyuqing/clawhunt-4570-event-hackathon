@@ -9,6 +9,7 @@ backend/            FastAPI 应用、模型、服务、路由、Alembic 迁移�
 frontend/           React + TypeScript + Vite 单页应用（7 个页面）
 docs/screenshots/   375x812 视口实测截图
 docs/videos/        7 页串联约 40 秒的录屏 demo.webm（同一 Playwright 脚本录制）
+tools/              Playwright 截图/录屏脚本（shot.mjs、video.mjs）
 evidence/           测试与构建的原始输出日志
 ```
 
@@ -96,14 +97,24 @@ API_BASE=http://<部署主机>:8080/api/v1 python scripts/live_check.py
 | GET | `/rounds/{id}/leaderboard` | 榜单、总分、并列检测、待裁定 |
 | POST | `/rounds/{id}/tie-rules`、`/adjudications/{id}/resolve` | 同分规则登记与人工裁定回写 |
 
-## 5. 与其他 EVT 工单的对接点
+## 5. 关键页面截图与录屏（可复现）
+
+`docs/screenshots/01-projects.png` … `07-leaderboard.png`（375×812）与 `docs/videos/demo.webm`（7 页串联约 40 秒）都是对着 `scripts/seed.py` 灌好数据的真实服务、用仓库内 `tools/` 脚本生成的：
+
+```bash
+cd tools && npm install
+SHOT_BASE=http://<部署主机>:8080 node shot.mjs    # 重出 docs/screenshots/*.png，逐页打印 errors=0
+SHOT_BASE=http://<部署主机>:8080 node video.mjs   # 重出 docs/videos/demo.webm
+```
+
+## 6. 与其他 EVT 工单的对接点
 
 - **EVT-01 报名/队伍**：本仓库只读队伍与成员（`team`、`team_member`），通过 `team_id` 关联项目；报名系统负责写队伍，本系统负责同名/跨队嫌疑提示与人工确认（`duplicate_confirmation`）。
 - **EVT-04 日程/场地**：活动 `event.code` 与赛道 `code` 作为跨系统对齐键；本系统不写日程表。
 - **EVT-06 市集/展位**：市集投票以 `voter_key` 去重（现场扫码或工牌号），投票结果按票数降序给终选轮加分，加分表 `bonus_map` 可配（默认第 1/2/3 名 5/3/2 分）。
 - **EVT-09 大屏/公示**：`GET /rounds/{id}/leaderboard` 为唯一榜单出口，含 `score_version`、`tie_pending`、`award`/`qualified` 标记，可直接轮询投屏。
 
-## 6. 接口桩说明
+## 7. 接口桩说明
 
 - 身份未接统一登录：`X-Actor-Id`/`X-Role` 由网关注入即可，本地默认 admin 便于联调；`judge` 角色只能提交自己的分数。
 - Demo 链接仅做人工现场验证，不做自动探活（现场网络不可控）；如需自动巡检，可在 `demo_check` 之外另接探活服务，不改本系统判定口径（以人工 pass 为准）。

@@ -1,0 +1,14 @@
+{
+  "name": "evt4570-evidence-tools",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "生成 docs/screenshots 与 docs/videos 的 Playwright 脚本",
+  "scripts": {
+    "shots": "node shot.mjs",
+    "video": "node video.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
