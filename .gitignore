@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.extras/
+.pytest_cache/
+*.log
+!evidence/*.log
+
+# Node
+node_modules/
+frontend/dist/
+
+# 本地环境
+.env
+*.local
