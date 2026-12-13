@@ -1,8 +1,8 @@
 """验收自检：对着已启动的服务跑一遍关键判据，逐行打印实测值。
 
 用法：
-    python scripts/live_check.py                    # 默认 http://127.0.0.1:8080/api/v1
-    API_BASE=http://127.0.0.1:8097/api/v1 python scripts/live_check.py
+    python scripts/live_check.py
+    API_BASE=http://<部署主机>:8080/api/v1 python scripts/live_check.py
 脚本只新建自己的一组活动/赛道/队伍/轮次，不改动演示数据；任一判据不符则退出码 1。
 """
 from __future__ import annotations
@@ -12,7 +12,9 @@ import sys
 
 import httpx
 
-BASE = os.environ.get("API_BASE", "http://127.0.0.1:8080/api/v1").rstrip("/")
+BASE = os.environ.get("API_BASE", "").rstrip("/")
+if not BASE:
+    raise SystemExit("请设置 API_BASE，例如 API_BASE=http://<部署主机>:8080/api/v1")
 ADMIN = {"X-Actor-Id": "live-check", "X-Role": "admin"}
 failures: list[str] = []
 

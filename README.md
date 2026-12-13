@@ -16,6 +16,7 @@ evidence/           测试与构建的原始输出日志
 - Python 3.11+、Node.js 18+
 - PostgreSQL 16（独立 schema，默认 `evt4570`，不与 public 混用）
 - 后端依赖见 `backend/requirements.txt`；前端依赖见 `frontend/package.json`
+- 可选环境变量 `DB_POOL_SIZE`/`DB_MAX_OVERFLOW`（默认 3/3）控制连接池上限，多人共用一个测试库时调小可避免连接被打满
 
 ```bash
 # 后端
@@ -26,16 +27,16 @@ export DATABASE_URL='postgresql+psycopg://USER:PASSWORD@HOST:PORT/DBNAME'
 export DB_SCHEMA=evt4570
 alembic upgrade head
 python scripts/seed.py                                 # 可选：写入演示数据
-uvicorn app.main:app --host 127.0.0.1 --port 8080
+uvicorn app.main:app --port 8080
 
 # 前端
 cd frontend
 npm install
 npm run build        # tsc --noEmit && vite build，产物 dist/ 由后端静态托管
-# 开发模式：npm run dev（默认 http://127.0.0.1:5173，通过 VITE_API_BASE 指向后端）
+# 开发模式：npm run dev（Vite 默认 5173 端口，通过 VITE_API_BASE 指向后端）
 ```
 
-后端启动后访问 `http://127.0.0.1:8080/` 即为前端页面（`/api/v1` 前缀为接口）。
+后端启动后访问部署主机的 8080 端口即为前端页面（`/api/v1` 前缀为接口）。
 
 ### 数据库
 
@@ -62,7 +63,7 @@ pytest -q
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q -n 6 --dist loadscope
+pytest -q -n 3 --dist loadscope
 ```
 
 ### 验收自检脚本
@@ -71,7 +72,7 @@ pytest -q -n 6 --dist loadscope
 
 ```bash
 cd backend
-API_BASE=http://127.0.0.1:8080/api/v1 python scripts/live_check.py
+API_BASE=http://<部署主机>:8080/api/v1 python scripts/live_check.py
 ```
 
 输出形如 `CHECK demo_gate PASS status=409 code=demo_not_verified project_stage=demo_pending`，末行 `RESULT OK`；任一判据不符则退出码 1。
